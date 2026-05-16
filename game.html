@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>100 Humans vs 100 Million Ants</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: #0a0a08;
+  overflow: hidden;
+  font-family: 'Courier New', monospace;
+  user-select: none;
+}
+#canvas { display: block; cursor: default; }
+
+#hud {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 56px;
+  background: linear-gradient(180deg, rgba(0,0,0,0.97) 0%, rgba(0,0,0,0.75) 100%);
+  border-bottom: 1px solid #2a2a1a;
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  gap: 32px;
+  z-index: 100;
+}
+.hud-title {
+  font-size: 13px;
+  font-weight: bold;
+  color: #e8d5a3;
+  letter-spacing: 3px;
+  white-space: nowrap;
+}
+.stat { display: flex; flex-direction: column; align-items: center; min-width: 100px; }
+.stat-label { font-size: 8px; color: #666; text-transform: uppercase; letter-spacing: 1.5px; }
+.stat-value { font-size: 17px; font-weight: bold; letter-spacing: 1px; }
+.ant-count { color: #ff7043; }
+.human-count { color: #66bb6a; }
+.kills { color: #ffd54f; }
+.score-val { color: #ba68c8; }
+
+#abilities {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 12px;
+  z-index: 100;
+}
+.ability {
+  width: 80px;
+  height: 80px;
+  border: 2px solid #444;
+  border-radius: 10px;
+  background: rgba(0,0,0,0.85);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.15s, transform 0.1s;
+}
+.ability:hover { transform: translateY(-2px); }
+.ability.ready { border-color: #66bb6a; box-shadow: 0 0 12px rgba(102,187,106,0.3); }
+.ability.on-cooldown { border-color: #c62828; }
+.ability.active-mode { border-color: #ffd54f; box-shadow: 0 0 16px rgba(255,213,79,0.6); animation: pulse 0.5s infinite alternate; }
+@keyframes pulse { from { box-shadow: 0 0 12px rgba(255,213,79,0.4); } to { box-shadow: 0 0 24px rgba(255,213,79,0.9); } }
+.ability-icon { font-size: 30px; line-height: 1; }
+.ability-key { font-size: 8px; color: #999; letter-spacing: 1px; margin-top: 2px; }
+.ability-name { font-size: 7px; color: #bbb; letter-spacing: 0.5px; }
+.cooldown-overlay {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  background: rgba(0,0,0,0.75);
+  height: 100%;
+  transform-origin: bottom;
+}
+.cd-text {
+  position: absolute;
+  bottom: 4px;
+  font-size: 9px;
+  color: #ff7043;
+  font-weight: bold;
+}
+
+#help {
+  position: fixed;
+  top: 66px;
+  right: 20px;
+  background: rgba(0,0,0,0.75);
+  border: 1px solid #2a2a1a;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 10px;
+  color: #777;
+  z-index: 100;
+  line-height: 2;
+}
+#help b { color: #aaa; }
+
+#overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0,0,0,0.9);
+  z-index: 200;
+}
+#overlay h1 { font-size: 52px; margin-bottom: 16px; text-align: center; }
+#overlay .sub { font-size: 15px; color: #999; margin-bottom: 8px; text-align: center; line-height: 1.8; }
+#overlay .stats-end { font-size: 13px; color: #ccc; margin: 16px 0; text-align: center; line-height: 2; }
+#overlay button {
+  margin-top: 20px;
+  padding: 14px 44px;
+  font-size: 16px;
+  background: #66bb6a;
+  color: #000;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: 'Courier New', monospace;
+  font-weight: bold;
+  letter-spacing: 2px;
+}
+#overlay button:hover { background: #81c784; }
+</style>
+</head>
+<body>
+
+<div id="hud">
+  <span class="hud-title">HUMANS VS ANTS</span>
+  <div class="stat">
+    <span class="stat-label">Ants Remaining</span>
+    <span class="stat-value ant-count" id="antCount">100,000,000</span>
+  </div>
+  <div class="stat">
+    <span class="stat-label">Humans Alive</span>
+    <span class="stat-value human-count" id="humanCount">100</span>
+  </div>
+  <div class="stat">
+    <span class="stat-label">Ants Killed</span>
+    <span class="stat-value kills" id="killCount">0</span>
+  </div>
+  <div class="stat">
+    <span class="stat-label">Score</span>
+    <span class="stat-value score-val" id="scoreVal">0</span>
+  </div>
+</div>
+
+<canvas id="canvas"></canvas>
+
+<div id="abilities">
+  <div class="ability ready" id="abil-grenade" onclick="useAbility('grenade')">
+    <div class="cooldown-overlay" id="cd-grenade" style="transform:scaleY(0)"></div>
+    <div class="ability-icon">💣</div>
+    <div class="ability-key">[G]</div>
+    <div class="ability-name">GRENADE</div>
+    <div class="cd-text" id="cdt-grenade"></div>
+  </div>
+  <div class="ability ready" id="abil-napalm" onclick="useAbility('napalm')">
+    <div class="cooldown-overlay" id="cd-napalm" style="transform:scaleY(0)"></div>
+    <div class="ability-icon">🔥</div>
+    <div class="ability-key">[F]</div>
+    <div class="ability-name">NAPALM</div>
+    <div class="cd-text" id="cdt-napalm"></div>
+  </div>
+  <div class="ability ready" id="abil-airstrike" onclick="useAbility('airstrike')">
+    <div class="cooldown-overlay" id="cd-airstrike" style="transform:scaleY(0)"></div>
+    <div class="ability-icon">✈️</div>
+    <div class="ability-key">[A]</div>
+    <div class="ability-name">AIRSTRIKE</div>
+    <div class="cd-text" id="cdt-airstrike"></div>
+  </div>
+  <div class="ability ready" id="abil-nuke" onclick="useAbility('nuke')">
+    <div class="cooldown-overlay" id="cd-nuke" style="transform:scaleY(0)"></div>
+    <div class="ability-icon">☢️</div>
+    <div class="ability-key">[N]</div>
+    <div class="ability-name">NUKE</div>
+    <div class="cd-text" id="cdt-nuke"></div>
+  </div>
+</div>
+
+<div id="help">
+  <b>Left click</b> — select / drag box select<br>
+  <b>Right click</b> — move selected humans<br>
+  <b>G / F / A / N</b> — activate ability<br>
+  <b>Click on map</b> — place ability<br>
+  <b>Esc</b> — cancel ability<br>
+  <b>Ctrl+A</b> — select all
+</div>
+
+<div id="overlay">
+  <h1>🐜 INSECT APOCALYPSE 🪖</h1>
+  <div class="sub">
+    100 soldiers vs <b style="color:#ff7043">100,000,000</b> ants<br>
+    Use abilities to thin the horde. Don't get overrun.
+  </div>
+  <button onclick="startGame()">START BATTLE</button>
+</div>
+
+<script>
+'use strict';
+
+// ─── Canvas ──────────────────────────────────────────────────────────────────
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+// ─── Constants ────────────────────────────────────────────────────────────────
+const TOTAL_ANTS    = 100_000_000;
+const HUMAN_COUNT   = 100;
+const MAX_SWARMS    = 900;         // max visible swarm nodes
+const ANTS_PER_SWARM = 120_000;   // each node = 120k ants
+const HUMAN_R       = 11;
+const SWARM_R_MIN   = 5;
+const SWARM_R_MAX   = 9;
+const SHOOT_RANGE   = 130;
+const SHOOT_CD      = 55;         // frames between shots
+const HUMAN_HP      = 1200;
+const BULLET_SPD    = 9;
+const ANT_SPD       = 0.85;
+const ANT_DAMAGE    = 0.35;       // hp/frame when swarmed
+
+const ABILITY_DEFS = {
+  grenade:   { radius: 90,  directKill: 600_000,   maxCd: 240,  color: '#ff7043', particleN: 40 },
+  napalm:    { radius: 160, directKill: 2_500_000,  maxCd: 480,  color: '#ff5722', particleN: 80 },
+  airstrike: { radius: 220, directKill: 6_000_000,  maxCd: 720,  color: '#ffca28', particleN: 130 },
+  nuke:      { radius: 420, directKill: 25_000_000, maxCd: 1500, color: '#b9f6ca', particleN: 250 },
+};
+
+// ─── State ───────────────────────────────────────────────────────────────────
+let humans   = [];
+let swarms   = [];
+let bullets  = [];
+let parts    = [];   // particles
+let blasts   = [];   // explosion rings
+let ab       = {};   // ability cooldowns
+let game     = {};
+let mouse    = { x: 0, y: 0 };
+let selBox   = null;
+let selStart = null;
+let activeAb = null; // ability name awaiting click target
+
+// ─── Offscreen ground ────────────────────────────────────────────────────────
+let groundCache = null;
+function buildGround() {
+  const oc = document.createElement('canvas');
+  oc.width = canvas.width; oc.height = canvas.height;
+  const oc2 = oc.getContext('2d');
+  oc2.fillStyle = '#131308';
+  oc2.fillRect(0, 0, oc.width, oc.height);
+  // subtle dirt patches
+  for (let i = 0; i < 400; i++) {
+    const x = Math.random() * oc.width;
+    const y = Math.random() * oc.height;
+    const r = 20 + Math.random() * 60;
+    const g2 = oc2.createRadialGradient(x, y, 0, x, y, r);
+    g2.addColorStop(0, 'rgba(60,45,20,0.18)');
+    g2.addColorStop(1, 'rgba(0,0,0,0)');
+    oc2.beginPath(); oc2.arc(x, y, r, 0, Math.PI * 2);
+    oc2.fillStyle = g2; oc2.fill();
+  }
+  groundCache = oc;
+}
+
+// ─── Init ────────────────────────────────────────────────────────────────────
+function initGame() {
+  humans = []; swarms = []; bullets = []; parts = []; blasts = [];
+  game = {
+    running: false,
+    antsLeft: TOTAL_ANTS,
+    killed: 0,
+    score: 0,
+    frame: 0,
+  };
+
+  for (const k in ABILITY_DEFS) ab[k] = 0; // cooldowns at 0
+  activeAb = null;
+  canvas.style.cursor = 'default';
+
+  const cx = canvas.width / 2, cy = canvas.height / 2;
+  for (let i = 0; i < HUMAN_COUNT; i++) {
+    const col = i % 10, row = Math.floor(i / 10);
+    humans.push({
+      x: cx - 110 + col * 24,
+      y: cy - 100 + row * 24,
+      hp: HUMAN_HP,
+      maxHp: HUMAN_HP,
+      shotCd: Math.random() * SHOOT_CD | 0,
+      selected: false,
+      tx: null, ty: null,
+    });
+  }
+
+  spawnWave(Math.min(500, MAX_SWARMS));
+  buildGround();
+  updateHUD();
+}
+
+function spawnWave(n) {
+  const W = canvas.width, H = canvas.height;
+  for (let i = 0; i < n && swarms.length < MAX_SWARMS; i++) {
+    const side = Math.random() * 4 | 0;
+    let x, y;
+    if (side === 0) { x = Math.random() * W; y = -20; }
+    else if (side === 1) { x = Math.random() * W; y = H + 20; }
+    else if (side === 2) { x = -20; y = Math.random() * H; }
+    else                 { x = W + 20; y = Math.random() * H; }
+    swarms.push({
+      x, y,
+      vx: (Math.random() - 0.5) * 0.4,
+      vy: (Math.random() - 0.5) * 0.4,
+      t: Math.random() * Math.PI * 2,
+      r: SWARM_R_MIN + Math.random() * (SWARM_R_MAX - SWARM_R_MIN),
+    });
+  }
+}
+
+// ─── Update ──────────────────────────────────────────────────────────────────
+function update() {
+  if (!game.running) return;
+  game.frame++;
+
+  // Replenish swarm nodes from remaining unseen ants
+  if (game.frame % 80 === 0) {
+    const visible = swarms.length * ANTS_PER_SWARM;
+    if (game.antsLeft > visible && swarms.length < MAX_SWARMS) {
+      spawnWave(Math.min(120, MAX_SWARMS - swarms.length));
+    }
+  }
+
+  updateSwarms();
+  updateHumans();
+  updateBullets();
+  updateParticles();
+  updateBlasts();
+  updateAbilityCooldowns();
+
+  if (game.frame % 8 === 0) updateHUD();
+  checkEnd();
+}
+
+function updateSwarms() {
+  for (let i = swarms.length - 1; i >= 0; i--) {
+    const s = swarms[i];
+    s.t += 0.12;
+
+    // Find nearest alive human (avoid sqrt when possible)
+    let nearH = null, nearD2 = Infinity;
+    for (let j = 0; j < humans.length; j++) {
+      const h = humans[j];
+      if (h.hp <= 0) continue;
+      const dx = h.x - s.x, dy = h.y - s.y;
+      const d2 = dx * dx + dy * dy;
+      if (d2 < nearD2) { nearD2 = d2; nearH = h; }
+    }
+
+    if (nearH) {
+      const d = Math.sqrt(nearD2);
+      const dx = nearH.x - s.x, dy = nearH.y - s.y;
+      s.vx += (dx / d) * 0.18;
+      s.vy += (dy / d) * 0.18;
+      if (d < HUMAN_R + s.r + 2) nearH.hp -= ANT_DAMAGE;
+    }
+
+    // Random jitter for organic feel
+    s.vx += (Math.random() - 0.5) * 0.25;
+    s.vy += (Math.random() - 0.5) * 0.25;
+
+    // Clamp speed
+    const spd = Math.sqrt(s.vx * s.vx + s.vy * s.vy);
+    if (spd > ANT_SPD) { s.vx = s.vx / spd * ANT_SPD; s.vy = s.vy / spd * ANT_SPD; }
+
+    s.x += s.vx;
+    s.y += s.vy;
+  }
+}
+
+function updateHumans() {
+  for (let i = 0; i < humans.length; i++) {
+    const h = humans[i];
+    if (h.hp <= 0) { h.hp = 0; continue; }
+
+    // Move toward target
+    if (h.tx !== null) {
+      const dx = h.tx - h.x, dy = h.ty - h.y;
+      const d = Math.sqrt(dx * dx + dy * dy);
+      if (d > 4) { h.x += dx / d * 1.6; h.y += dy / d * 1.6; }
+      else { h.tx = null; h.ty = null; }
+    }
+
+    // Shoot nearest swarm in range
+    h.shotCd--;
+    if (h.shotCd <= 0) {
+      let nearS = null, nearD = Infinity;
+      for (let j = 0; j < swarms.length; j++) {
+        const s = swarms[j];
+        const dx = s.x - h.x, dy = s.y - h.y;
+        const d = Math.sqrt(dx * dx + dy * dy);
+        if (d < SHOOT_RANGE && d < nearD) { nearD = d; nearS = s; }
+      }
+      if (nearS) {
+        const dx = nearS.x - h.x, dy = nearS.y - h.y;
+        const d = nearD;
+        bullets.push({ x: h.x, y: h.y, vx: dx / d * BULLET_SPD, vy: dy / d * BULLET_SPD, tid: swarms.indexOf(nearS) });
+        h.shotCd = SHOOT_CD + (Math.random() * 20 - 10 | 0);
+        // muzzle flash
+        for (let k = 0; k < 4; k++) {
+          parts.push({ x: h.x, y: h.y, vx: dx/d*3+(Math.random()-0.5)*2, vy: dy/d*3+(Math.random()-0.5)*2, life: 8, ml: 8, col: '#ffee58', sz: 2 });
+        }
+      } else {
+        h.shotCd = 20;
+      }
+    }
+
+    // Death particles
+    if (h.hp <= 0) {
+      for (let k = 0; k < 20; k++) {
+        parts.push({ x: h.x, y: h.y, vx: (Math.random()-0.5)*5, vy: (Math.random()-0.5)*5-2, life: 35, ml: 35, col: '#ef5350', sz: 3 });
+      }
+      h.hp = 0;
+    }
+  }
+}
+
+function updateBullets() {
+  for (let i = bullets.length - 1; i >= 0; i--) {
+    const b = bullets[i];
+    b.x += b.vx; b.y += b.vy;
+    if (b.x < -20 || b.x > canvas.width + 20 || b.y < -20 || b.y > canvas.height + 20) {
+      bullets.splice(i, 1); continue;
+    }
+    let hit = false;
+    for (let j = swarms.length - 1; j >= 0; j--) {
+      const s = swarms[j];
+      const dx = s.x - b.x, dy = s.y - b.y;
+      if (dx*dx + dy*dy < (s.r+3)*(s.r+3)) {
+        killSwarm(j, b.x, b.y, '#a1887f', 4);
+        hit = true; break;
+      }
+    }
+    if (hit) { bullets.splice(i, 1); }
+  }
+}
+
+function killSwarm(idx, x, y, col, pn) {
+  const s = swarms[idx];
+  const actual = Math.min(ANTS_PER_SWARM, game.antsLeft);
+  game.antsLeft  -= actual;
+  game.killed    += actual;
+  game.score     += actual / 1000 | 0;
+  for (let k = 0; k < pn; k++) {
+    parts.push({ x: x ?? s.x, y: y ?? s.y, vx: (Math.random()-0.5)*3, vy: (Math.random()-0.5)*3-0.5, life: 20+Math.random()*15|0, ml: 35, col, sz: 1.5+Math.random()*2 });
+  }
+  swarms.splice(idx, 1);
+}
+
+function updateParticles() {
+  for (let i = parts.length - 1; i >= 0; i--) {
+    const p = parts[i];
+    p.x += p.vx; p.y += p.vy; p.vy += 0.06; p.vx *= 0.97; p.life--;
+    if (p.life <= 0) parts.splice(i, 1);
+  }
+}
+
+function updateBlasts() {
+  for (let i = blasts.length - 1; i >= 0; i--) {
+    const b = blasts[i];
+    b.life--;
+    b.r += b.gr;
+    if (b.life <= 0) blasts.splice(i, 1);
+  }
+}
+
+function updateAbilityCooldowns() {
+  for (const k in ab) {
+    if (ab[k] > 0) {
+      ab[k]--;
+      const def = ABILITY_DEFS[k];
+      const ratio = ab[k] / def.maxCd;
+      const el = document.getElementById('cd-' + k);
+      if (el) el.style.transform = `scaleY(${ratio})`;
+      const txt = document.getElementById('cdt-' + k);
+      if (txt) txt.textContent = ab[k] > 0 ? (ab[k] / 60 | 0) + 's' : '';
+      const btn = document.getElementById('abil-' + k);
+      if (btn) {
+        btn.className = 'ability ' + (k === activeAb ? 'active-mode' : ab[k] === 0 ? 'ready' : 'on-cooldown');
+      }
+    }
+  }
+}
+
+// ─── Abilities ───────────────────────────────────────────────────────────────
+function useAbility(name) {
+  if (ab[name] > 0) return;
+  activeAb = name;
+  canvas.style.cursor = 'crosshair';
+  // Update button states
+  for (const k in ABILITY_DEFS) {
+    const btn = document.getElementById('abil-' + k);
+    if (btn) btn.className = 'ability ' + (k === name ? 'active-mode' : ab[k] === 0 ? 'ready' : 'on-cooldown');
+  }
+}
+
+function fireAbility(name, x, y) {
+  const def = ABILITY_DEFS[name];
+  ab[name] = def.maxCd;
+  activeAb = null;
+  canvas.style.cursor = 'default';
+
+  // Kill swarms in radius
+  let nodeKills = 0;
+  for (let i = swarms.length - 1; i >= 0; i--) {
+    const s = swarms[i];
+    const dx = s.x - x, dy = s.y - y;
+    if (dx*dx + dy*dy < def.radius * def.radius) {
+      nodeKills += ANTS_PER_SWARM;
+      killSwarm(i, s.x, s.y, def.color, 6);
+    }
+  }
+
+  // Extra direct kills from off-screen ants
+  const extra = Math.max(0, def.directKill - nodeKills);
+  game.antsLeft  = Math.max(0, game.antsLeft - extra);
+  game.killed   += extra;
+  game.score    += extra / 1000 | 0;
+
+  // Explosion ring
+  blasts.push({ x, y, r: 10, gr: def.radius / 18, life: 30, ml: 30, col: def.color });
+  // Secondary ring
+  blasts.push({ x, y, r: 5, gr: def.radius / 28, life: 45, ml: 45, col: '#fff' });
+
+  // Particles
+  for (let k = 0; k < def.particleN; k++) {
+    const ang = Math.random() * Math.PI * 2;
+    const spd = 2 + Math.random() * 7;
+    parts.push({ x, y, vx: Math.cos(ang)*spd, vy: Math.sin(ang)*spd - 2, life: 40+Math.random()*40|0, ml: 80, col: def.color, sz: 2+Math.random()*4 });
+  }
+
+  updateAbilityCooldowns();
+}
+
+// ─── Render ──────────────────────────────────────────────────────────────────
+function render() {
+  const W = canvas.width, H = canvas.height;
+
+  // Ground
+  if (groundCache) ctx.drawImage(groundCache, 0, 0);
+  else { ctx.fillStyle = '#131308'; ctx.fillRect(0, 0, W, H); }
+
+  // Explosion rings
+  blasts.forEach(b => {
+    const alpha = (b.life / b.ml) * 0.8;
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+    ctx.strokeStyle = b.col + Math.floor(alpha * 255).toString(16).padStart(2, '0');
+    ctx.lineWidth = 3 * (b.life / b.ml) + 1;
+    ctx.stroke();
+    // inner glow fill
+    if (b.r < 60) {
+      const g = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
+      g.addColorStop(0, b.col + '44');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI*2);
+      ctx.fillStyle = g; ctx.fill();
+    }
+  });
+
+  // Swarms
+  swarms.forEach(s => {
+    const t = s.t;
+    // Outer glow
+    const grd = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r * 3);
+    grd.addColorStop(0, 'rgba(120,60,10,0.45)');
+    grd.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.beginPath(); ctx.arc(s.x, s.y, s.r * 3, 0, Math.PI * 2);
+    ctx.fillStyle = grd; ctx.fill();
+    // Core blob
+    ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fillStyle = '#7c4010';
+    ctx.fill();
+    // Orbiting ant dots (6 dots simulate swarming)
+    for (let k = 0; k < 6; k++) {
+      const ang = (k / 6) * Math.PI * 2 + t * 0.5;
+      const or = s.r * 0.75 + Math.sin(t * 1.3 + k) * 2;
+      ctx.beginPath();
+      ctx.arc(s.x + Math.cos(ang) * or, s.y + Math.sin(ang) * or, 1.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#c07030'; ctx.fill();
+    }
+    // Extra scatter dots
+    for (let k = 0; k < 4; k++) {
+      const ang = (k / 4) * Math.PI * 2 + t * 0.3 + 0.5;
+      const or = s.r * 1.4 + Math.sin(t * 0.8 + k * 1.3) * 3;
+      ctx.beginPath();
+      ctx.arc(s.x + Math.cos(ang) * or, s.y + Math.sin(ang) * or, 1, 0, Math.PI * 2);
+      ctx.fillStyle = '#8b5e2a'; ctx.fill();
+    }
+  });
+
+  // Bullets
+  ctx.save();
+  bullets.forEach(b => {
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, 2.5, 0, Math.PI * 2);
+    ctx.fillStyle = '#fff9c4';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(b.x, b.y);
+    ctx.lineTo(b.x - b.vx * 3.5, b.y - b.vy * 3.5);
+    ctx.strokeStyle = 'rgba(255,238,88,0.5)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  });
+  ctx.restore();
+
+  // Particles
+  ctx.save();
+  parts.forEach(p => {
+    ctx.globalAlpha = Math.max(0, p.life / p.ml);
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.sz, 0, Math.PI * 2);
+    ctx.fillStyle = p.col;
+    ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+  ctx.restore();
+
+  // Humans
+  humans.forEach(h => {
+    if (h.hp <= 0) return;
+    const ratio = h.hp / h.maxHp;
+    const col = ratio > 0.6 ? '#66bb6a' : ratio > 0.3 ? '#ffd54f' : '#ef5350';
+
+    ctx.shadowBlur = 14;
+    ctx.shadowColor = col;
+
+    // Body circle
+    ctx.beginPath(); ctx.arc(h.x, h.y, HUMAN_R, 0, Math.PI * 2);
+    ctx.fillStyle = col; ctx.fill();
+
+    // Helmet dome
+    ctx.beginPath(); ctx.arc(h.x, h.y - 3, HUMAN_R * 0.65, Math.PI, 0);
+    ctx.fillStyle = '#2e7d32'; ctx.fill();
+
+    // Rifle shape
+    ctx.fillStyle = '#555';
+    ctx.fillRect(h.x + 4, h.y - 2, 10, 3);
+
+    ctx.shadowBlur = 0;
+
+    // HP bar
+    if (ratio < 1) {
+      ctx.fillStyle = '#1a1a1a';
+      ctx.fillRect(h.x - 12, h.y - HUMAN_R - 7, 24, 3);
+      ctx.fillStyle = col;
+      ctx.fillRect(h.x - 12, h.y - HUMAN_R - 7, 24 * ratio, 3);
+    }
+
+    // Selection ring
+    if (h.selected) {
+      ctx.beginPath(); ctx.arc(h.x, h.y, HUMAN_R + 5, 0, Math.PI * 2);
+      ctx.strokeStyle = '#64b5f6';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 4]); ctx.stroke(); ctx.setLineDash([]);
+      // shoot range
+      ctx.beginPath(); ctx.arc(h.x, h.y, SHOOT_RANGE, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(102,187,106,0.12)'; ctx.lineWidth = 1; ctx.stroke();
+    }
+  });
+
+  // Selection box
+  if (selBox) {
+    ctx.strokeStyle = 'rgba(100,181,246,0.85)';
+    ctx.fillStyle = 'rgba(100,181,246,0.08)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 3]);
+    ctx.fillRect(selBox.x, selBox.y, selBox.w, selBox.h);
+    ctx.strokeRect(selBox.x, selBox.y, selBox.w, selBox.h);
+    ctx.setLineDash([]);
+  }
+
+  // Ability target preview
+  if (activeAb) {
+    const def = ABILITY_DEFS[activeAb];
+    ctx.beginPath(); ctx.arc(mouse.x, mouse.y, def.radius, 0, Math.PI * 2);
+    ctx.strokeStyle = def.color + 'cc';
+    ctx.lineWidth = 2; ctx.setLineDash([8, 5]); ctx.stroke(); ctx.setLineDash([]);
+    // crosshair
+    ctx.strokeStyle = def.color + '99'; ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(mouse.x - def.radius - 18, mouse.y); ctx.lineTo(mouse.x + def.radius + 18, mouse.y);
+    ctx.moveTo(mouse.x, mouse.y - def.radius - 18); ctx.lineTo(mouse.x, mouse.y + def.radius + 18);
+    ctx.stroke();
+    // fill tint
+    const g2 = ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, def.radius);
+    g2.addColorStop(0, def.color + '22');
+    g2.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.beginPath(); ctx.arc(mouse.x, mouse.y, def.radius, 0, Math.PI*2);
+    ctx.fillStyle = g2; ctx.fill();
+  }
+}
+
+// ─── HUD ─────────────────────────────────────────────────────────────────────
+function updateHUD() {
+  document.getElementById('antCount').textContent   = Math.max(0, game.antsLeft).toLocaleString();
+  document.getElementById('humanCount').textContent = humans.filter(h => h.hp > 0).length;
+  document.getElementById('killCount').textContent  = game.killed.toLocaleString();
+  document.getElementById('scoreVal').textContent   = game.score.toLocaleString();
+}
+
+// ─── End game ────────────────────────────────────────────────────────────────
+function checkEnd() {
+  const alive = humans.filter(h => h.hp > 0).length;
+  if (game.antsLeft <= 0 && swarms.length === 0) { endGame('win', alive); return; }
+  if (alive === 0) { endGame('lose', 0); }
+}
+
+function endGame(result, survivors) {
+  game.running = false;
+  const ov = document.getElementById('overlay');
+  ov.style.display = 'flex';
+  if (result === 'win') {
+    ov.innerHTML = `
+      <h1 style="color:#66bb6a">VICTORY!</h1>
+      <div class="sub">Humanity has defeated the ant apocalypse!</div>
+      <div class="stats-end">
+        Survivors: <b style="color:#66bb6a">${survivors} / 100</b><br>
+        Ants eliminated: <b style="color:#ff7043">${game.killed.toLocaleString()}</b><br>
+        Final score: <b style="color:#ba68c8">${game.score.toLocaleString()}</b>
+      </div>
+      <button onclick="startGame()">PLAY AGAIN</button>`;
+  } else {
+    ov.innerHTML = `
+      <h1 style="color:#ef5350">DEFEAT</h1>
+      <div class="sub">The ants have consumed everything.</div>
+      <div class="stats-end">
+        Ants eliminated: <b style="color:#ff7043">${game.killed.toLocaleString()}</b><br>
+        Ants remaining: <b style="color:#ef5350">${Math.max(0,game.antsLeft).toLocaleString()}</b><br>
+        Score: <b style="color:#ba68c8">${game.score.toLocaleString()}</b>
+      </div>
+      <button onclick="startGame()">TRY AGAIN</button>`;
+  }
+}
+
+function startGame() {
+  document.getElementById('overlay').style.display = 'none';
+  initGame();
+  game.running = true;
+}
+
+// ─── Input ───────────────────────────────────────────────────────────────────
+canvas.addEventListener('mousemove', e => {
+  mouse.x = e.clientX; mouse.y = e.clientY;
+  if (selStart) {
+    selBox = {
+      x: Math.min(selStart.x, mouse.x),
+      y: Math.min(selStart.y, mouse.y),
+      w: Math.abs(mouse.x - selStart.x),
+      h: Math.abs(mouse.y - selStart.y),
+    };
+  }
+});
+
+canvas.addEventListener('mousedown', e => {
+  if (!game.running) return;
+  if (e.button === 0) {
+    if (activeAb) { fireAbility(activeAb, e.clientX, e.clientY); return; }
+    selStart = { x: e.clientX, y: e.clientY };
+    selBox = null;
+    humans.forEach(h => h.selected = false);
+  }
+});
+
+canvas.addEventListener('mouseup', e => {
+  if (!game.running) return;
+  if (e.button === 0 && selStart) {
+    if (selBox && (selBox.w > 6 || selBox.h > 6)) {
+      humans.forEach(h => {
+        if (h.hp <= 0) return;
+        if (h.x >= selBox.x && h.x <= selBox.x + selBox.w &&
+            h.y >= selBox.y && h.y <= selBox.y + selBox.h) h.selected = true;
+      });
+    } else {
+      // Click-select nearest
+      let best = null, bd = 1e9;
+      humans.forEach(h => {
+        if (h.hp <= 0) return;
+        const dx = h.x - e.clientX, dy = h.y - e.clientY;
+        const d = dx*dx + dy*dy;
+        if (d < bd) { bd = d; best = h; }
+      });
+      if (best && bd < 900) best.selected = true;
+    }
+    selStart = null; selBox = null;
+  }
+  if (e.button === 2) {
+    const sel = humans.filter(h => h.selected && h.hp > 0);
+    const cols = Math.min(sel.length, 5);
+    sel.forEach((h, i) => {
+      const col = i % cols, row = Math.floor(i / cols);
+      h.tx = e.clientX + col * 26 - (cols - 1) * 13;
+      h.ty = e.clientY + row * 26;
+    });
+  }
+});
+
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+document.addEventListener('keydown', e => {
+  if (!game.running && e.key !== 'Enter') return;
+  const keyMap = { g: 'grenade', f: 'napalm', a: 'airstrike', n: 'nuke' };
+  const k = keyMap[e.key.toLowerCase()];
+  if (k) { e.preventDefault(); useAbility(k); return; }
+  if (e.key === 'Escape') {
+    activeAb = null; canvas.style.cursor = 'default';
+    for (const k2 in ABILITY_DEFS) {
+      const btn = document.getElementById('abil-' + k2);
+      if (btn) btn.className = 'ability ' + (ab[k2] === 0 ? 'ready' : 'on-cooldown');
+    }
+  }
+  if (e.key.toLowerCase() === 'a' && e.ctrlKey) {
+    e.preventDefault();
+    humans.forEach(h => { if (h.hp > 0) h.selected = true; });
+  }
+});
+
+// ─── Game loop ───────────────────────────────────────────────────────────────
+function loop() {
+  if (game.running) { update(); render(); }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
