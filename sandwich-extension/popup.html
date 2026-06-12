@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Sandwich</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+
+  <div class="app">
+    <!-- Header -->
+    <header class="header">
+      <span class="header-icon">🥪</span>
+      <h1 class="header-title">The Sandwich</h1>
+    </header>
+
+    <!-- Tastiness Meter -->
+    <section class="meter-section">
+      <div class="meter-label">
+        <span>Tastiness Score</span>
+        <span class="score-value" id="scoreValue">0</span>
+      </div>
+      <div class="meter-track">
+        <div class="meter-fill" id="meterFill"></div>
+      </div>
+      <div class="meter-rating" id="meterRating">Add ingredients to start your sandwich!</div>
+    </section>
+
+    <!-- Sandwich Visual -->
+    <section class="sandwich-visual" id="sandwichVisual" aria-label="Your sandwich">
+      <!-- Layers are injected by JS -->
+    </section>
+
+    <!-- Ingredient Controls -->
+    <section class="controls">
+      <h2 class="controls-title">Ingredients</h2>
+      <div class="ingredient-grid" id="ingredientGrid">
+        <!-- Buttons injected by JS -->
+      </div>
+    </section>
+
+    <!-- Action Bar -->
+    <footer class="action-bar">
+      <button type="button" class="btn btn-reset" id="resetBtn">Reset</button>
+      <button type="button" class="btn btn-all" id="allBtn">Stack Everything!</button>
+    </footer>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

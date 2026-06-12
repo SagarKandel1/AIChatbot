@@ -1,0 +1,399 @@
+/* ============================================================
+   The Sandwich — popup.css
+   ============================================================ */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  width: 400px;
+  min-height: 560px;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: linear-gradient(160deg, #fff8e1 0%, #ffe0b2 100%);
+  color: #3e2723;
+  overflow-x: hidden;
+}
+
+/* ── Header ─────────────────────────────────────────────── */
+.header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 20px 10px;
+  background: linear-gradient(135deg, #e65100, #ff8f00);
+  color: #fff;
+  border-bottom: 3px solid #bf360c;
+}
+
+.header-icon {
+  font-size: 28px;
+  line-height: 1;
+  filter: drop-shadow(0 2px 3px rgba(0,0,0,.3));
+}
+
+.header-title {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  text-shadow: 0 1px 3px rgba(0,0,0,.3);
+}
+
+/* ── Tastiness Meter ─────────────────────────────────────── */
+.meter-section {
+  padding: 14px 20px 10px;
+  background: rgba(255,255,255,0.55);
+  border-bottom: 1px solid rgba(0,0,0,.08);
+}
+
+.meter-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: #5d4037;
+  margin-bottom: 6px;
+}
+
+.score-value {
+  font-size: 14px;
+  font-weight: 800;
+  color: #e65100;
+  transition: transform 0.15s;
+}
+
+.score-value.bump {
+  transform: scale(1.4);
+}
+
+.meter-track {
+  height: 14px;
+  background: rgba(0,0,0,.1);
+  border-radius: 99px;
+  overflow: hidden;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,.2);
+}
+
+.meter-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #66bb6a, #ffee58, #ef5350);
+  transition: width 0.5s cubic-bezier(.34,1.56,.64,1);
+}
+
+.meter-rating {
+  margin-top: 6px;
+  font-size: 12px;
+  font-style: italic;
+  color: #795548;
+  min-height: 16px;
+  text-align: center;
+}
+
+/* ── Sandwich Visual ─────────────────────────────────────── */
+.sandwich-visual {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px 20px 8px;
+  gap: 0;
+  min-height: 120px;
+}
+
+/* Each layer block */
+.sandwich-layer {
+  width: 260px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: rgba(0,0,0,.55);
+  transition:
+    max-height 0.35s cubic-bezier(.34,1.56,.64,1),
+    opacity 0.3s ease,
+    margin 0.3s ease;
+  overflow: hidden;
+  position: relative;
+  box-shadow: 0 2px 5px rgba(0,0,0,.18);
+}
+
+.sandwich-layer.visible {
+  opacity: 1;
+  max-height: 60px;
+  margin-top: 0;
+}
+
+.sandwich-layer.hidden {
+  max-height: 0;
+  opacity: 0;
+  pointer-events: none;
+  box-shadow: none;
+}
+
+/* Bread top */
+.layer-bread-top {
+  height: 42px;
+  background: linear-gradient(180deg, #f5c842 0%, #d4881e 60%, #c07010 100%);
+  border-radius: 50% 50% 6px 6px / 30% 30% 6px 6px;
+  width: 270px;
+  z-index: 10;
+  color: #7a4800;
+}
+
+/* Sesame seeds on top bread */
+.layer-bread-top::before {
+  content: '· · · · ·';
+  font-size: 16px;
+  color: rgba(255,255,255,.5);
+  letter-spacing: 6px;
+  position: absolute;
+  top: 4px;
+}
+
+/* Lettuce */
+.layer-lettuce {
+  height: 22px;
+  background: linear-gradient(180deg, #a5d6a7 0%, #43a047 40%, #2e7d32 100%);
+  border-left: 4px solid #1b5e20;
+  border-right: 4px solid #1b5e20;
+  color: #1b5e20;
+  /* Wavy top edge using clip-path */
+  clip-path: polygon(
+    0% 40%, 4% 10%, 8% 40%, 12% 10%, 16% 40%, 20% 10%,
+    24% 40%, 28% 10%, 32% 40%, 36% 10%, 40% 40%, 44% 10%,
+    48% 40%, 52% 10%, 56% 40%, 60% 10%, 64% 40%, 68% 10%,
+    72% 40%, 76% 10%, 80% 40%, 84% 10%, 88% 40%, 92% 10%,
+    96% 40%, 100% 10%,
+    100% 100%, 0% 100%
+  );
+}
+
+/* Tomato */
+.layer-tomato {
+  height: 20px;
+  background: linear-gradient(180deg, #ff8a80 0%, #e53935 50%, #b71c1c 100%);
+  border-left: 3px solid #b71c1c;
+  border-right: 3px solid #b71c1c;
+  color: #7f0000;
+}
+
+/* Cheese */
+.layer-cheese {
+  height: 16px;
+  background: linear-gradient(180deg, #fff176 0%, #ffd600 50%, #f9a825 100%);
+  border-left: 3px solid #f57f17;
+  border-right: 3px solid #f57f17;
+  color: #7a5200;
+}
+
+/* Ham / Meat */
+.layer-ham {
+  height: 20px;
+  background: linear-gradient(180deg, #ffcdd2 0%, #e57373 40%, #c62828 100%);
+  border-left: 3px solid #c62828;
+  border-right: 3px solid #c62828;
+  color: #7f0000;
+}
+
+/* Bacon */
+.layer-bacon {
+  height: 14px;
+  background: repeating-linear-gradient(
+    90deg,
+    #b71c1c 0px, #b71c1c 10px,
+    #c8860a 10px, #c8860a 18px,
+    #b71c1c 18px, #b71c1c 28px
+  );
+  border-left: 2px solid #7f0000;
+  border-right: 2px solid #7f0000;
+  color: #7f0000;
+}
+
+/* Pickles */
+.layer-pickles {
+  height: 14px;
+  background: linear-gradient(180deg, #c8e6c9 0%, #66bb6a 50%, #388e3c 100%);
+  border-left: 3px solid #1b5e20;
+  border-right: 3px solid #1b5e20;
+  color: #1b5e20;
+}
+
+/* Onion */
+.layer-onion {
+  height: 14px;
+  background: linear-gradient(180deg, #f8bbd0 0%, #e91e63 50%, #880e4f 100%);
+  border-left: 3px solid #880e4f;
+  border-right: 3px solid #880e4f;
+  color: #4a0020;
+}
+
+/* Sauce */
+.layer-sauce {
+  height: 10px;
+  background: linear-gradient(180deg, #ffcc80 0%, #ff6d00 100%);
+  border-left: 2px solid #bf360c;
+  border-right: 2px solid #bf360c;
+  color: #bf360c;
+}
+
+/* Bread bottom */
+.layer-bread-bottom {
+  height: 30px;
+  background: linear-gradient(180deg, #d4881e 0%, #c07010 60%, #8d5200 100%);
+  border-radius: 6px 6px 14px 14px;
+  width: 270px;
+  z-index: 10;
+  color: #7a4800;
+}
+
+/* Empty sandwich placeholder */
+.sandwich-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #bcaaa4;
+  font-size: 13px;
+  padding: 20px 0;
+}
+
+.sandwich-empty .empty-icon {
+  font-size: 36px;
+  filter: grayscale(0.5);
+}
+
+/* ── Ingredient Controls ──────────────────────────────────── */
+.controls {
+  padding: 10px 16px 8px;
+}
+
+.controls-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: #8d6e63;
+  margin-bottom: 8px;
+}
+
+.ingredient-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.ingredient-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 8px 4px;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background: rgba(255,255,255,0.7);
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.18s ease;
+  box-shadow: 0 1px 4px rgba(0,0,0,.12);
+}
+
+.ingredient-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(0,0,0,.18);
+}
+
+.ingredient-btn:focus-visible,
+.btn:focus-visible {
+  outline: 3px solid #ff8f00;
+  outline-offset: 2px;
+}
+
+.ingredient-btn .btn-emoji {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.ingredient-btn .btn-label {
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  color: #5d4037;
+}
+
+/* Active / selected state */
+.ingredient-btn.active {
+  background: rgba(255,255,255,0.95);
+  box-shadow: 0 2px 10px rgba(0,0,0,.2);
+}
+
+/* Per-ingredient accent colors */
+.ingredient-btn[data-id="lettuce"].active  { border-color: #43a047; background: #e8f5e9; }
+.ingredient-btn[data-id="tomato"].active   { border-color: #e53935; background: #ffebee; }
+.ingredient-btn[data-id="cheese"].active   { border-color: #fdd835; background: #fffde7; }
+.ingredient-btn[data-id="ham"].active      { border-color: #e57373; background: #fce4ec; }
+.ingredient-btn[data-id="bacon"].active    { border-color: #b71c1c; background: #ffebee; }
+.ingredient-btn[data-id="pickles"].active  { border-color: #66bb6a; background: #f1f8e9; }
+.ingredient-btn[data-id="onion"].active    { border-color: #e91e63; background: #fce4ec; }
+.ingredient-btn[data-id="sauce"].active    { border-color: #ff6d00; background: #fff3e0; }
+
+/* ── Action Bar ───────────────────────────────────────────── */
+.action-bar {
+  display: flex;
+  gap: 8px;
+  padding: 10px 16px 14px;
+  border-top: 1px solid rgba(0,0,0,.07);
+  background: rgba(255,255,255,0.4);
+}
+
+.btn {
+  flex: 1;
+  padding: 9px 8px;
+  border: none;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  letter-spacing: 0.3px;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(0,0,0,.2);
+}
+
+.btn:active {
+  transform: translateY(0);
+}
+
+.btn-reset {
+  background: #efebe9;
+  color: #5d4037;
+  border: 1px solid #d7ccc8;
+}
+
+.btn-reset:hover {
+  background: #d7ccc8;
+}
+
+.btn-all {
+  background: linear-gradient(135deg, #e65100, #ff8f00);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(230,81,0,.35);
+}
+
+.btn-all:hover {
+  background: linear-gradient(135deg, #bf360c, #e65100);
+}

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <!-- Top bread dome -->
+  <ellipse cx="64" cy="28" rx="56" ry="20" fill="#e8a020"/>
+  <ellipse cx="64" cy="36" rx="58" ry="10" fill="#c8860a"/>
+  <!-- Sesame seeds on top bread -->
+  <ellipse cx="44" cy="18" rx="4" ry="2.5" fill="#f5d78e" transform="rotate(-20 44 18)"/>
+  <ellipse cx="64" cy="14" rx="4" ry="2.5" fill="#f5d78e" transform="rotate(10 64 14)"/>
+  <ellipse cx="82" cy="20" rx="4" ry="2.5" fill="#f5d78e" transform="rotate(-10 82 20)"/>
+  <!-- Lettuce -->
+  <ellipse cx="64" cy="48" rx="58" ry="9" fill="#66bb6a"/>
+  <ellipse cx="64" cy="46" rx="58" ry="7" fill="#4caf50"/>
+  <!-- Wavy lettuce edge effect -->
+  <path d="M6,46 Q16,40 26,46 Q36,52 46,46 Q56,40 64,46 Q72,52 82,46 Q92,40 102,46 Q112,52 122,46" stroke="#388e3c" stroke-width="2" fill="none"/>
+  <!-- Tomato -->
+  <ellipse cx="64" cy="60" rx="58" ry="9" fill="#e53935"/>
+  <ellipse cx="64" cy="58" rx="58" ry="7" fill="#ef5350"/>
+  <!-- Cheese -->
+  <ellipse cx="64" cy="73" rx="58" ry="9" fill="#ffd600"/>
+  <ellipse cx="64" cy="71" rx="58" ry="7" fill="#ffea00"/>
+  <!-- Meat/Ham -->
+  <ellipse cx="64" cy="86" rx="58" ry="9" fill="#e57373"/>
+  <ellipse cx="64" cy="84" rx="58" ry="7" fill="#ef9a9a"/>
+  <!-- Bottom bread -->
+  <ellipse cx="64" cy="99" rx="58" ry="10" fill="#c8860a"/>
+  <ellipse cx="64" cy="106" rx="56" ry="8" fill="#a0660a"/>
+</svg>

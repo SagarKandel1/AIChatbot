@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
+  <!-- Top bread -->
+  <ellipse cx="8" cy="3.5" rx="7" ry="2.5" fill="#c8860a"/>
+  <ellipse cx="8" cy="2.5" rx="7" ry="2" fill="#e8a020"/>
+  <!-- Lettuce -->
+  <ellipse cx="8" cy="6" rx="7" ry="1.2" fill="#4caf50"/>
+  <!-- Tomato -->
+  <ellipse cx="8" cy="8" rx="7" ry="1.2" fill="#e53935"/>
+  <!-- Cheese -->
+  <ellipse cx="8" cy="10" rx="7" ry="1.2" fill="#ffd600"/>
+  <!-- Meat -->
+  <ellipse cx="8" cy="12" rx="7" ry="1.2" fill="#e57373"/>
+  <!-- Bottom bread -->
+  <ellipse cx="8" cy="14" rx="7" ry="1.8" fill="#c8860a"/>
+</svg>
