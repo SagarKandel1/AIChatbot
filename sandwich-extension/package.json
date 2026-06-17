@@ -1,0 +1,15 @@
+{
+  "name": "the-sandwich-extension",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:unit": "vitest run tests/unit",
+    "test:e2e": "vitest run tests/e2e",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "puppeteer": "^22.0.0",
+    "vitest": "^1.6.0"
+  }
+}
